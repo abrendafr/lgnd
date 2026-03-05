@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LEGENDARIOS® — Instagram Analytics</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #0a0a0a;
+    --bg2: #111111;
+    --bg3: #181818;
+    --border: #222222;
+    --accent: #e8412a;
+    --accent2: #ff6b4a;
+    --gold: #c9a84c;
+    --text: #f0ede8;
+    --muted: #666;
+    --green: #3ecf6e;
+    --blue: #4a9eff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 72px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-brand {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .logo-badge {
+    width: 40px;
+    height: 40px;
+    background: var(--accent);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 1px;
+  }
+
+  .brand-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    letter-spacing: 3px;
+  }
+
+  .brand-handle {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    margin-top: 2px;
+  }
+
+  .header-period {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .period-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* NAV TABS */
+  nav {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    display: flex;
+    gap: 4px;
+  }
+
+  .tab {
+    padding: 14px 20px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* MAIN CONTENT */
+  main {
+    padding: 32px 40px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* KPI STRIP */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .kpi-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .kpi-card:hover { border-color: #333; }
+
+  .kpi-card.highlight {
+    border-color: var(--accent);
+    background: linear-gradient(135deg, #1a0c0a 0%, var(--bg2) 100%);
+  }
+
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .kpi-card.highlight::before { opacity: 1; }
+
+  .kpi-label {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .kpi-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    letter-spacing: 1px;
+    line-height: 1;
+    color: var(--text);
+  }
+
+  .kpi-card.highlight .kpi-value { color: var(--accent2); }
+
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .badge-up { color: var(--green); }
+  .badge-down { color: var(--accent); }
+
+  /* CHARTS GRID */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .charts-grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .chart-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+  }
+
+  .chart-card.full { grid-column: 1 / -1; }
+
+  .chart-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 2px;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .chart-subtitle {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 20px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .chart-wrap {
+    position: relative;
+    height: 240px;
+  }
+
+  .chart-wrap.tall { height: 300px; }
+  .chart-wrap.short { height: 180px; }
+
+  /* DONUT CENTER */
+  .donut-center {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .donut-center-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    line-height: 1;
+  }
+
+  .donut-center-lbl {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* LEGEND PILLS */
+  .legend-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .legend-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ENGAGEMENT BAR */
+  .eng-breakdown {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .eng-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+  }
+
+  .eng-label { width: 100px; color: var(--muted); font-family: 'DM Mono', monospace; font-size: 10px; }
+
+  .eng-bar-wrap {
+    flex: 1;
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .eng-bar {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 1s ease;
+  }
+
+  .eng-val { width: 60px; text-align: right; font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); }
+
+  /* POSTS TABLE */
+  .posts-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  .posts-table th {
+    text-align: left;
+    padding: 10px 12px;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    border-bottom: 1px solid var(--border);
+    font-weight: 400;
+  }
+
+  .posts-table td {
+    padding: 14px 12px;
+    border-bottom: 1px solid #1a1a1a;
+    vertical-align: middle;
+  }
+
+  .posts-table tr:hover td { background: #131313; }
+
+  .post-caption {
+    max-width: 220px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--text);
+    font-size: 12px;
+  }
+
+  .post-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  .metric-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 1px;
+  }
+
+  .rank-badge {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+  }
+
+  .rank-badge.top { background: #1a0c0a; border-color: var(--accent); color: var(--accent); }
+
+  /* STORIES TABLE */
+  .stories-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .story-row {
+    display: grid;
+    grid-template-columns: 40px 80px 1fr repeat(4, 70px);
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #1a1a1a;
+    font-size: 12px;
+  }
+
+  .story-row:first-child { font-size: 10px; color: var(--muted); text-transform: uppercase; font-family: 'DM Mono', monospace; letter-spacing: 1px; padding-bottom: 8px; border-bottom-color: var(--border); }
+
+  /* HOURS HEATMAP */
+  .heatmap {
+    display: grid;
+    grid-template-columns: 80px repeat(24, 1fr);
+    gap: 2px;
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .heatmap-cell {
+    height: 28px;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    transition: opacity 0.2s;
+  }
+
+  .heatmap-cell:hover { opacity: 0.8; cursor: default; }
+
+  .heatmap-label {
+    display: flex;
+    align-items: center;
+    color: var(--muted);
+    font-size: 10px;
+  }
+
+  .heatmap-hour {
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+  }
+
+  /* BEST HOURS TABLE */
+  .hours-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .hours-table th {
+    text-align: left;
+    padding: 10px 16px;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    border-bottom: 1px solid var(--border);
+    font-weight: 400;
+  }
+
+  .hours-table td {
+    padding: 13px 16px;
+    border-bottom: 1px solid #1a1a1a;
+    font-size: 13px;
+  }
+
+  .hours-table tr:hover td { background: #131313; }
+
+  .time-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #1a0c0a;
+    border: 1px solid var(--accent);
+    color: var(--accent2);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  .time-avoid {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* DEMOGRAPHICS */
+  .demo-grid {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .country-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .country-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+  }
+
+  .country-name { flex: 1; color: var(--text); }
+
+  .country-bar-wrap {
+    width: 120px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .country-bar {
+    height: 100%;
+    background: var(--blue);
+    border-radius: 2px;
+  }
+
+  .country-pct {
+    width: 40px;
+    text-align: right;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  /* INSIGHT CARD */
+  .insight-card {
+    background: linear-gradient(135deg, #0f1a0f 0%, var(--bg2) 100%);
+    border: 1px solid #1a3a1a;
+    border-radius: 12px;
+    padding: 20px 24px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .insight-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: #1a3a1a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .insight-title {
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 4px;
+    color: var(--green);
+  }
+
+  .insight-text {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* SECTION HEADER */
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    letter-spacing: 3px;
+  }
+
+  .section-period {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 8px;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    main { padding: 20px 16px; }
+    header, nav { padding: 0 16px; }
+    .charts-grid, .charts-grid-3, .demo-grid { grid-template-columns: 1fr; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-brand">
+    <div class="logo-badge">L®</div>
+    <div>
+      <div class="brand-name">Legendarios</div>
+      <div class="brand-handle">@legendariosglobal</div>
+    </div>
+  </div>
+  <div class="header-period">
+    <span class="period-dot"></span>
+    25/02/2026 — 04/03/2026
+  </div>
+</header>
+
+<nav>
+  <div class="tab active" onclick="showSection('overview')">Visão Geral</div>
+  <div class="tab" onclick="showSection('followers')">Seguidores</div>
+  <div class="tab" onclick="showSection('engagement')">Engajamento</div>
+  <div class="tab" onclick="showSection('stories')">Stories</div>
+  <div class="tab" onclick="showSection('posts')">Posts</div>
+  <div class="tab" onclick="showSection('demographics')">Demográfico</div>
+  <div class="tab" onclick="showSection('hours')">Melhores Horários</div>
+</nav>
+
+<main>
+
+  <!-- ===== OVERVIEW ===== -->
+  <section id="overview" class="section active">
+    <div class="section-header">
+      <div class="section-title">Resumo Geral</div>
+      <div class="section-period">25 Fev — 04 Mar 2026</div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card highlight">
+        <div class="kpi-label">Seguidores Totais</div>
+        <div class="kpi-value">242.644</div>
+        <div class="kpi-sub"><span class="badge-up">↑ 8.876</span> novos no período</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Taxa de Crescimento</div>
+        <div class="kpi-value">3,80%</div>
+        <div class="kpi-sub">no período</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Alcance</div>
+        <div class="kpi-value">131.169</div>
+        <div class="kpi-sub">pessoas únicas</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Engajamento</div>
+        <div class="kpi-value">365.540</div>
+        <div class="kpi-sub badge-up">278,68% taxa</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Visualizações</div>
+        <div class="kpi-value">7,11M</div>
+        <div class="kpi-sub">7.118.523 total</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Interações</div>
+        <div class="kpi-value">566.203</div>
+        <div class="kpi-sub">freq. 54,27</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Curtidas</div>
+        <div class="kpi-value">444.357</div>
+        <div class="kpi-sub">83,1% do engajamento</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Compartilhamentos</div>
+        <div class="kpi-value">48.214</div>
+        <div class="kpi-sub">12,2% do engajamento</div>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-title">Crescimento de Seguidores</div>
+        <div class="chart-subtitle">Evolução diária — 25/02 a 04/03</div>
+        <div class="chart-wrap">
+          <canvas id="followersChart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">Composição do Engajamento</div>
+        <div class="chart-subtitle">Distribuição por tipo de interação</div>
+        <div style="position:relative;">
+          <div class="chart-wrap short">
+            <canvas id="engPieChart"></canvas>
+          </div>
+          <div class="donut-center">
+            <div class="donut-center-val">365K</div>
+            <div class="donut-center-lbl">Total</div>
+          </div>
+        </div>
+        <div class="legend-pills">
+          <div class="legend-pill"><div class="legend-dot" style="background:#e8412a"></div>Curtidas 83,1%</div>
+          <div class="legend-pill"><div class="legend-dot" style="background:#c9a84c"></div>Compartilh. 12,2%</div>
+          <div class="legend-pill"><div class="legend-dot" style="background:#4a9eff"></div>Salvos 2,5%</div>
+          <div class="legend-pill"><div class="legend-dot" style="background:#3ecf6e"></div>Coments. 2,1%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="charts-grid-3">
+      <div class="chart-card">
+        <div class="chart-title">Novos Seguidores</div>
+        <div class="chart-subtitle">Diário — novos vs. não-seguidores</div>
+        <div class="chart-wrap">
+          <canvas id="newFollowersChart"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Alcance vs Impressões</div>
+        <div class="chart-subtitle">Pessoas únicas x visualizações totais</div>
+        <div class="chart-wrap">
+          <canvas id="reachChart"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Top Métricas</div>
+        <div class="chart-subtitle">Volume comparativo do período</div>
+        <div class="eng-breakdown" style="margin-top:20px;">
+          <div class="eng-row">
+            <div class="eng-label">Curtidas</div>
+            <div class="eng-bar-wrap"><div class="eng-bar" style="width:100%;background:#e8412a"></div></div>
+            <div class="eng-val">444.357</div>
+          </div>
+          <div class="eng-row">
+            <div class="eng-label">Compartilh.</div>
+            <div class="eng-bar-wrap"><div class="eng-bar" style="width:10.8%;background:#c9a84c"></div></div>
+            <div class="eng-val">48.214</div>
+          </div>
+          <div class="eng-row">
+            <div class="eng-label">Salvos</div>
+            <div class="eng-bar-wrap"><div class="eng-bar" style="width:3.9%;background:#4a9eff"></div></div>
+            <div class="eng-val">17.328</div>
+          </div>
+          <div class="eng-row">
+            <div class="eng-label">Comentários</div>
+            <div class="eng-bar-wrap"><div class="eng-bar" style="width:1.6%;background:#3ecf6e"></div></div>
+            <div class="eng-val">7.384</div>
+          </div>
+          <div class="eng-row">
+            <div class="eng-label">Links Perfil</div>
+            <div class="eng-bar-wrap"><div class="eng-bar" style="width:0%;background:#888"></div></div>
+            <div class="eng-val">0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="insight-card">
+      <div class="insight-icon">🚀</div>
+      <div>
+        <div class="insight-title">Crescimento Acelerado</div>
+        <div class="insight-text">A conta ganhou 8.876 seguidores em apenas 7 dias — uma taxa de crescimento de 3,80%. O pico de novos seguidores ocorreu em 01/03 com ~3.800 novos em um único dia, coincidindo com publicações de alto engajamento sobre a Missão Minas Gerais.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOLLOWERS ===== -->
+  <section id="followers" class="section">
+    <div class="section-header">
+      <div class="section-title">Seguidores</div>
+      <div class="section-period">25 Fev — 04 Mar 2026</div>
+    </div>
+
+    <div class="kpi-grid" style="grid-template-columns: repeat(4, 1fr);">
+      <div class="kpi-card highlight">
+        <div class="kpi-label">Total de Seguidores</div>
+        <div class="kpi-value">242.644</div>
+        <div class="kpi-sub">até 04/03/2026</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Novos Seguidores</div>
+        <div class="kpi-value">9.468</div>
+        <div class="kpi-sub badge-up">↑ no período</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Não-Seguidores</div>
+        <div class="kpi-value">665</div>
+        <div class="kpi-sub badge-down">↓ unfollows</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Saldo Líquido</div>
+        <div class="kpi-value">8.876</div>
+        <div class="kpi-sub">3,80% crescimento</div>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-title">Evolução Total de Seguidores</div>
+        <div class="chart-subtitle">Crescimento acumulado dia a dia</div>
+        <div class="chart-wrap tall">
+          <canvas id="followersChartBig"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Novos vs. Perdidos</div>
+        <div class="chart-subtitle">Comparativo diário de follow/unfollow</div>
+        <div class="chart-wrap tall">
+          <canvas id="followLossChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="insight-card">
+      <div class="insight-icon">📈</div>
+      <div>
+        <div class="insight-title">Pico em 01 de Março</div>
+        <div class="insight-text">O maior volume de novos seguidores aconteceu em 01/03 (~3.800), provavelmente impulsionado pelo post sobre a tragédia em Ubá (MG), que gerou 3.106 interações e alcançou 54.334 pessoas únicas — o melhor desempenho do período.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ENGAGEMENT ===== -->
+  <section id="engagement" class="section">
+    <div class="section-header">
+      <div class="section-title">Engajamento</div>
+      <div class="section-period">25 Fev — 04 Mar 2026</div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card highlight">
+        <div class="kpi-label">Taxa de Engajamento</div>
+        <div class="kpi-value">278,68%</div>
+        <div class="kpi-sub">do alcance</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Engajamento</div>
+        <div class="kpi-value">365.540</div>
+        <div class="kpi-sub">todas interações</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Curtidas</div>
+        <div class="kpi-value">444.357</div>
+        <div class="kpi-sub">83,13% do total</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Comentários</div>
+        <div class="kpi-value">7.384</div>
+        <div class="kpi-sub">2,12% do total</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Salvos</div>
+        <div class="kpi-value">17.328</div>
+        <div class="kpi-sub">2,53% do total</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Compartilhamentos</div>
+        <div class="kpi-value">48.214</div>
+        <div class="kpi-sub">12,22% do total</div>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-title">Distribuição de Engajamento</div>
+        <div class="chart-subtitle">Composição por tipo de interação</div>
+        <div class="chart-wrap tall">
+          <canvas id="engBreakdownChart"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Métricas de Alcance</div>
+        <div class="chart-subtitle">Alcance, impressões e interações</div>
+        <div class="chart-wrap tall">
+          <canvas id="reachMetricsChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="insight-card">
+      <div class="insight-icon">💡</div>
+      <div>
+        <div class="insight-title">Alto Volume de Compartilhamentos</div>
+        <div class="insight-text">Com 48.214 compartilhamentos representando 12,22% do engajamento total, o conteúdo do @legendariosglobal tem forte viralização orgânica. A média de engajamento por post foi de 5,32% — significativamente acima da média do Instagram (geralmente 1–3%).</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== STORIES ===== -->
+  <section id="stories" class="section">
+    <div class="section-header">
+      <div class="section-title">Stories</div>
+      <div class="section-period">25 Fev — 04 Mar 2026</div>
+    </div>
+
+    <div class="kpi-grid" style="grid-template-columns: repeat(4, 1fr);">
+      <div class="kpi-card highlight">
+        <div class="kpi-label">Total de Stories</div>
+        <div class="kpi-value">40</div>
+        <div class="kpi-sub">no período</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Visualizações</div>
+        <div class="kpi-value">184.947</div>
+        <div class="kpi-sub">acumulado</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Média / Story</div>
+        <div class="kpi-value">4.624</div>
+        <div class="kpi-sub">visualizações</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Melhor Story</div>
+        <div class="kpi-value">12.472</div>
+        <div class="kpi-sub">25/02 às 18:06</div>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-title">Top 10 Stories — Visualizações</div>
+        <div class="chart-subtitle">Melhores stories por volume de visualizações</div>
+        <div class="chart-wrap tall">
+          <canvas id="storiesChart"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Stories por Dia da Semana</div>
+        <div class="chart-subtitle">Volume publicado vs. média de visualizações</div>
+        <div class="chart-wrap tall">
+          <canvas id="storiesByDayChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card" style="margin-bottom:24px;">
+      <div class="chart-title">Top 10 Stories — Detalhamento</div>
+      <div class="chart-subtitle">Dados completos de cada story</div>
+      <div style="overflow-x:auto; margin-top:16px;">
+        <table class="posts-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Data</th>
+              <th>Visualizações</th>
+              <th>Alcance</th>
+              <th>Saídas</th>
+              <th>Click Avançar</th>
+              <th>Respostas</th>
+              <th>Interações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><div class="rank-badge top">1</div></td><td><div class="post-date">25/02 18:06</div></td><td><span class="metric-val" style="color:#e8412a">12.472</span></td><td>8.436</td><td>234</td><td>266</td><td>5</td><td>17</td></tr>
+            <tr><td><div class="rank-badge top">2</div></td><td><div class="post-date">01/03 09:09</div></td><td><span class="metric-val">8.920</span></td><td>7.865</td><td>959</td><td>176</td><td>39</td><td>49</td></tr>
+            <tr><td><div class="rank-badge top">3</div></td><td><div class="post-date">01/03 14:12</div></td><td><span class="metric-val">8.652</span></td><td>7.721</td><td>497</td><td>249</td><td>2</td><td>2</td></tr>
+            <tr><td><div class="rank-badge">4</div></td><td><div class="post-date">01/03 18:55</div></td><td><span class="metric-val">8.676</span></td><td>7.364</td><td>1.200</td><td>171</td><td>4</td><td>12</td></tr>
+            <tr><td><div class="rank-badge">5</div></td><td><div class="post-date">01/03 14:14</div></td><td><span class="metric-val">7.779</span></td><td>7.023</td><td>646</td><td>258</td><td>3</td><td>4</td></tr>
+            <tr><td><div class="rank-badge">6</div></td><td><div class="post-date">28/02 10:08</div></td><td><span class="metric-val">6.747</span></td><td>5.709</td><td>474</td><td>201</td><td>2</td><td>8</td></tr>
+            <tr><td><div class="rank-badge">7</div></td><td><div class="post-date">28/02 10:17</div></td><td><span class="metric-val">5.830</span></td><td>5.154</td><td>253</td><td>229</td><td>1</td><td>3</td></tr>
+            <tr><td><div class="rank-badge">8</div></td><td><div class="post-date">28/02 10:47</div></td><td><span class="metric-val">5.564</span></td><td>4.993</td><td>211</td><td>221</td><td>0</td><td>0</td></tr>
+            <tr><td><div class="rank-badge">9</div></td><td><div class="post-date">25/02 20:36</div></td><td><span class="metric-val">6.854</span></td><td>4.694</td><td>608</td><td>301</td><td>4</td><td>9</td></tr>
+            <tr><td><div class="rank-badge">10</div></td><td><div class="post-date">26/02 12:08</div></td><td><span class="metric-val">5.810</span></td><td>4.628</td><td>286</td><td>378</td><td>3</td><td>8</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="insight-card">
+      <div class="insight-icon">📸</div>
+      <div>
+        <div class="insight-title">Posts com Foto Performam Melhor</div>
+        <div class="insight-text">Stories com Foto alcançaram em média 3.968 pessoas com 4.073 interações médias. Recomendação: priorizar stories com foto estática para maximizar alcance e engajamento.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== POSTS ===== -->
+  <section id="posts" class="section">
+    <div class="section-header">
+      <div class="section-title">Posts</div>
+      <div class="section-period">25 Fev — 04 Mar 2026</div>
+    </div>
+
+    <div class="kpi-grid" style="grid-template-columns: repeat(5, 1fr);">
+      <div class="kpi-card highlight">
+        <div class="kpi-label">Total de Posts</div>
+        <div class="kpi-value">5</div>
+        <div class="kpi-sub">no período</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Interações</div>
+        <div class="kpi-value">8.541</div>
+        <div class="kpi-sub">acumulado</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Média / Post</div>
+        <div class="kpi-value">1.708</div>
+        <div class="kpi-sub">interações</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Média Visualizações</div>
+        <div class="kpi-value">74.877</div>
+        <div class="kpi-sub">por post</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Taxa Engajamento</div>
+        <div class="kpi-value">5,32%</div>
+        <div class="kpi-sub">média por post</div>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-title">Desempenho por Post</div>
+        <div class="chart-subtitle">Interações e alcance de cada publicação</div>
+        <div class="chart-wrap tall">
+          <canvas id="postsChart"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Composição das Interações</div>
+        <div class="chart-subtitle">Curtidas, comentários, salvos, compartilhamentos</div>
+        <div class="chart-wrap tall">
+          <canvas id="postTypeChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card" style="margin-bottom:24px;">
+      <div class="chart-title">Ranking de Posts</div>
+      <div class="chart-subtitle">Todos os posts do período com métricas completas</div>
+      <div style="overflow-x:auto; margin-top:16px;">
+        <table class="posts-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Data</th>
+              <th>Publicação</th>
+              <th>Curtidas</th>
+              <th>Coments.</th>
+              <th>Salvos</th>
+              <th>Compart.</th>
+              <th>Interações</th>
+              <th>Alcance</th>
+              <th>Visualiz.</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><div class="rank-badge top">1</div></td>
+              <td><div class="post-date">28/02 16:03</div></td>
+              <td><div class="post-caption">La tragedia que azotó Ubá (MG)…</div></td>
+              <td>2.697</td><td>72</td><td>50</td><td>287</td>
+              <td><span class="metric-val" style="color:#e8412a">3.106</span></td>
+              <td>54.334</td><td>145.039</td>
+            </tr>
+            <tr>
+              <td><div class="rank-badge top">2</div></td>
+              <td><div class="post-date">25/02 17:54</div></td>
+              <td><div class="post-caption">Lo que comenzó como visión… hoy cruza continentes.</div></td>
+              <td>2.335</td><td>47</td><td>34</td><td>237</td>
+              <td><span class="metric-val">2.653</span></td>
+              <td>35.101</td><td>97.258</td>
+            </tr>
+            <tr>
+              <td><div class="rank-badge top">3</div></td>
+              <td><div class="post-date">26/02 11:51</div></td>
+              <td><div class="post-caption">Queremos mostrarle al mundo que esto no terminó…</div></td>
+              <td>1.789</td><td>57</td><td>127</td><td>411</td>
+              <td><span class="metric-val">2.384</span></td>
+              <td>29.842</td><td>92.690</td>
+            </tr>
+            <tr>
+              <td><div class="rank-badge">4</div></td>
+              <td><div class="post-date">04/03 12:02</div></td>
+              <td><div class="post-caption">Cuando directores de distintas partes del mundo…</div></td>
+              <td>125</td><td>3</td><td>5</td><td>105</td>
+              <td><span class="metric-val">238</span></td>
+              <td>7.714</td><td>18.660</td>
+            </tr>
+            <tr>
+              <td><div class="rank-badge">5</div></td>
+              <td><div class="post-date">26/02 20:02</div></td>
+              <td><div class="post-caption">TBT of the West Conference! It was a calling…</div></td>
+              <td>154</td><td>2</td><td>0</td><td>4</td>
+              <td><span class="metric-val">160</span></td>
+              <td>7.184</td><td>20.740</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="insight-card">
+      <div class="insight-icon">🎠</div>
+      <div>
+        <div class="insight-title">Carrossel é o Formato Ideal</div>
+        <div class="insight-text">Posts em Carrossel alcançaram em média 26.835 pessoas com 1.499 interações médias — o melhor formato do período. Recomendação: aumentar frequência de carrosseis, especialmente nas quartas e sábados que mostraram maior média de interações.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== DEMOGRAPHICS ===== -->
+  <section id="demographics" class="section">
+    <div class="section-header">
+      <div class="section-title">Demográfico</div>
+      <div class="section-period">Dados acumulados da conta</div>
+    </div>
+
+    <div class="demo-grid">
+      <div class="chart-card">
+        <div class="chart-title">Por Gênero</div>
+        <div class="chart-subtitle">Distribuição da audiência</div>
+        <div style="position:relative;">
+          <div class="chart-wrap">
+            <canvas id="genderChart"></canvas>
+          </div>
+          <div class="donut-center">
+            <div class="donut-center-val" style="font-size:22px;">242K</div>
+            <div class="donut-center-lbl">Seguidores</div>
+          </div>
+        </div>
+        <div class="legend-pills" style="flex-direction:column; gap:10px; margin-top:16px;">
+          <div class="legend-pill"><div class="legend-dot" style="background:#4a9eff"></div><b style="color:var(--text)">Homens</b> — 129.769 (54,43%)</div>
+          <div class="legend-pill"><div class="legend-dot" style="background:#e8412a"></div><b style="color:var(--text)">Mulheres</b> — 92.611 (38,84%)</div>
+          <div class="legend-pill"><div class="legend-dot" style="background:#c9a84c"></div><b style="color:var(--text)">N/I</b> — 16.034 (6,73%)</div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">Faixa Etária</div>
+        <div class="chart-subtitle">Distribuição por idade — todos os gêneros</div>
+        <div class="chart-wrap tall">
+          <canvas id="ageChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-title">Top Países</div>
+        <div class="chart-subtitle">Origem geográfica dos seguidores</div>
+        <div class="country-list" style="margin-top:16px;">
+          <div class="country-row"><div class="country-name">🇧🇷 Brazil</div><div class="country-bar-wrap"><div class="country-bar" style="width:100%;background:#3ecf6e"></div></div><div class="country-pct">60,20%</div></div>
+          <div class="country-row"><div class="country-name">🇺🇸 United States</div><div class="country-bar-wrap"><div class="country-bar" style="width:12.4%;background:#4a9eff"></div></div><div class="country-pct">7,50%</div></div>
+          <div class="country-row"><div class="country-name">🇬🇹 Guatemala</div><div class="country-bar-wrap"><div class="country-bar" style="width:8.5%;background:#4a9eff"></div></div><div class="country-pct">5,16%</div></div>
+          <div class="country-row"><div class="country-name">🇲🇽 Mexico</div><div class="country-bar-wrap"><div class="country-bar" style="width:6.9%;background:#4a9eff"></div></div><div class="country-pct">4,19%</div></div>
+          <div class="country-row"><div class="country-name">🇨🇴 Colombia</div><div class="country-bar-wrap"><div class="country-bar" style="width:5.8%;background:#4a9eff"></div></div><div class="country-pct">3,53%</div></div>
+          <div class="country-row"><div class="country-name">🇻🇪 Venezuela</div><div class="country-bar-wrap"><div class="country-bar" style="width:5.6%;background:#4a9eff"></div></div><div class="country-pct">3,38%</div></div>
+          <div class="country-row"><div class="country-name">🇦🇷 Argentina</div><div class="country-bar-wrap"><div class="country-bar" style="width:4.5%;background:#4a9eff"></div></div><div class="country-pct">2,76%</div></div>
+          <div class="country-row"><div class="country-name">🇪🇨 Ecuador</div><div class="country-bar-wrap"><div class="country-bar" style="width:4.0%;background:#4a9eff"></div></div><div class="country-pct">2,41%</div></div>
+          <div class="country-row"><div class="country-name">🇨🇷 Costa Rica</div><div class="country-bar-wrap"><div class="country-bar" style="width:2.5%;background:#c9a84c"></div></div><div class="country-pct">1,52%</div></div>
+          <div class="country-row"><div class="country-name">🇩🇴 Rep. Dominicana</div><div class="country-bar-wrap"><div class="country-bar" style="width:1.8%;background:#c9a84c"></div></div><div class="country-pct">1,11%</div></div>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Top Cidades</div>
+        <div class="chart-subtitle">Concentração urbana dos seguidores</div>
+        <div class="chart-wrap tall">
+          <canvas id="citiesChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="insight-card">
+      <div class="insight-icon">🌎</div>
+      <div>
+        <div class="insight-title">Audiência Latam com Forte Presença Global</div>
+        <div class="insight-text">60,2% dos seguidores são brasileiros, mas a conta tem presença expressiva em toda a América Latina e nos EUA (7,5%). A faixa etária dominante é 35–44 anos (40%), seguida de 25–34 (29,9%) — público maduro e engajado. São Paulo é a cidade com maior concentração (10,33%).</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== HOURS ===== -->
+  <section id="hours" class="section">
+    <div class="section-header">
+      <div class="section-title">Melhores Horários</div>
+      <div class="section-period">Categoria: ONGs e Causas Sociais</div>
+    </div>
+
+    <div class="chart-card" style="margin-bottom:24px;">
+      <div class="chart-title">Guia de Publicação Semanal</div>
+      <div class="chart-subtitle">Horários recomendados vs. horários a evitar (concorrentes e categoria)</div>
+      <div style="overflow-x:auto; margin-top:20px;">
+        <table class="hours-table">
+          <thead>
+            <tr>
+              <th>Dia</th>
+              <th>✅ Melhores Horários</th>
+              <th>⚠️ Evitar (Categoria)</th>
+              <th>🚫 Evitar (Concorrentes)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>Segunda-feira</b></td>
+              <td><span class="time-pill">08:30</span> <span class="time-pill">11:00</span></td>
+              <td><span class="time-avoid">09:00 e 18:00</span></td>
+              <td><span class="time-avoid">07:00 e 09:00</span></td>
+            </tr>
+            <tr>
+              <td><b>Terça-feira</b></td>
+              <td><span class="time-pill">10:30</span> <span class="time-pill">14:30</span></td>
+              <td><span class="time-avoid">12:00 e 18:00</span></td>
+              <td><span class="time-avoid">04:00 e 09:00</span></td>
+            </tr>
+            <tr>
+              <td><b>Quarta-feira</b></td>
+              <td><span class="time-pill">13:30</span> <span class="time-pill">17:30</span></td>
+              <td><span class="time-avoid">09:00 e 18:00</span></td>
+              <td><span class="time-avoid">12:00 e 14:00</span></td>
+            </tr>
+            <tr>
+              <td><b>Quinta-feira</b></td>
+              <td><span class="time-pill">12:30</span> <span class="time-pill">16:00</span></td>
+              <td><span class="time-avoid">09:00 e 18:00</span></td>
+              <td><span class="time-avoid">09:00 e 11:00</span></td>
+            </tr>
+            <tr>
+              <td><b>Sexta-feira</b></td>
+              <td><span class="time-pill">19:30</span> <span class="time-pill">20:45</span></td>
+              <td><span class="time-avoid">12:00 e 18:00</span></td>
+              <td><span class="time-avoid">14:00 e 16:00</span></td>
+            </tr>
+            <tr>
+              <td><b>Sábado</b></td>
+              <td><span class="time-pill">17:00</span> <span class="time-pill">19:30</span></td>
+              <td><span class="time-avoid">09:00 e 10:00</span></td>
+              <td><span class="time-avoid">12:00</span></td>
+            </tr>
+            <tr>
+              <td><b>Domingo</b></td>
+              <td><span class="time-pill">08:30</span> <span class="time-pill">19:30</span></td>
+              <td><span class="time-avoid">09:00 e 10:00</span></td>
+              <td><span class="time-avoid">08:00 e 12:00</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-title">Stories por Hora do Dia</div>
+        <div class="chart-subtitle">Distribuição de stories e média de visualizações por hora</div>
+        <div class="chart-wrap tall">
+          <canvas id="hoursByHourChart"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Stories por Dia da Semana</div>
+        <div class="chart-subtitle">Volume e performance por dia</div>
+        <div class="chart-wrap tall">
+          <canvas id="hoursByWeekChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="insight-card">
+      <div class="insight-icon">⏰</div>
+      <div>
+        <div class="insight-title">Melhor Performance em 09h e 14h</div>
+        <div class="insight-text">Os horários com maior média de visualizações de stories são 09h (~8k views) e 14h (~7.5k views). Sexta à noite (19:30–20:45) é o momento ideal para posts no feed com menor concorrência na categoria. Evite postar às 09h e 18h que é quando sua categoria tem maior saturação.</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+// ============================================================
+// CHART DEFAULTS
+// ============================================================
+Chart.defaults.color = '#555';
+Chart.defaults.borderColor = '#1f1f1f';
+Chart.defaults.font.family = "'DM Sans', sans-serif";
+
+const accent = '#e8412a';
+const accent2 = '#ff6b4a';
+const gold = '#c9a84c';
+const blue = '#4a9eff';
+const green = '#3ecf6e';
+const muted = '#333';
+
+// ============================================================
+// DATA
+// ============================================================
+const days = ['25/02','26/02','27/02','28/02','01/03','02/03','03/03','04/03'];
+const followersTotal = [233700, 234200, 235800, 237500, 241000, 241800, 242200, 242644];
+const newFollowers =   [350, 420, 600, 500, 3800, 1600, 800, 400];
+const lostFollowers =  [40,  60,  80,  70,  120,  80,   60,  50];
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ============================================================
+// CHARTS
+// ============================================================
+function makeChart(id, config) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  return new Chart(el.getContext('2d'), config);
+}
+
+// Followers area chart (overview)
+makeChart('followersChart', {
+  type: 'line',
+  data: {
+    labels: days,
+    datasets: [{
+      label: 'Seguidores',
+      data: followersTotal,
+      borderColor: accent,
+      backgroundColor: 'rgba(232,65,42,0.1)',
+      fill: true,
+      tension: 0.4,
+      pointRadius: 4,
+      pointBackgroundColor: accent,
+      borderWidth: 2,
+    }]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+    scales: { x: { grid: { color: muted } }, y: { grid: { color: muted }, ticks: { callback: v => (v/1000).toFixed(0)+'k' } } } }
+});
+
+// Engagement donut (overview)
+makeChart('engPieChart', {
+  type: 'doughnut',
+  data: {
+    labels: ['Curtidas','Compartilh.','Salvos','Comentários'],
+    datasets: [{ data: [83.13, 12.22, 2.53, 2.12], backgroundColor: [accent, gold, blue, green], borderWidth: 0, hoverOffset: 4 }]
+  },
+  options: { responsive: true, maintainAspectRatio: false, cutout: '68%', plugins: { legend: { display: false } } }
+});
+
+// New followers area chart (overview)
+makeChart('newFollowersChart', {
+  type: 'bar',
+  data: {
+    labels: days,
+    datasets: [
+      { label: 'Novos', data: newFollowers, backgroundColor: 'rgba(62,207,110,0.7)', borderRadius: 4 },
+      { label: 'Perdidos', data: lostFollowers, backgroundColor: 'rgba(232,65,42,0.6)', borderRadius: 4 }
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { labels: { color: '#666', font: { size: 11 } } } },
+    scales: { x: { grid: { color: muted }, stacked: false }, y: { grid: { color: muted } } } }
+});
+
+// Reach vs impressions
+makeChart('reachChart', {
+  type: 'bar',
+  data: {
+    labels: ['Alcance','Impressões\n(/10)','Interações'],
+    datasets: [{ data: [131169, 711852, 566203], backgroundColor: [blue, gold, accent], borderRadius: 6 }]
+  },
+  options: { responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: { x: { grid: { color: muted } }, y: { grid: { color: muted }, ticks: { callback: v => (v/1000).toFixed(0)+'k' } } } }
+});
+
+// Followers big (followers tab)
+makeChart('followersChartBig', {
+  type: 'line',
+  data: {
+    labels: days,
+    datasets: [{
+      label: 'Total de Seguidores',
+      data: followersTotal,
+      borderColor: accent,
+      backgroundColor: 'rgba(232,65,42,0.08)',
+      fill: true, tension: 0.4, pointRadius: 5,
+      pointBackgroundColor: accent, borderWidth: 2,
+    }]
+  },
+  options: { responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: { x: { grid: { color: muted } }, y: { grid: { color: muted }, min: 230000, ticks: { callback: v => (v/1000).toFixed(0)+'k' } } } }
+});
+
+// Follow vs loss
+makeChart('followLossChart', {
+  type: 'bar',
+  data: {
+    labels: days,
+    datasets: [
+      { label: 'Novos Seguidores', data: newFollowers, backgroundColor: 'rgba(62,207,110,0.75)', borderRadius: 4 },
+      { label: 'Não Seguidores', data: lostFollowers, backgroundColor: 'rgba(232,65,42,0.7)', borderRadius: 4 }
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { labels: { color: '#666', font: { size: 11 } } } },
+    scales: { x: { grid: { color: muted } }, y: { grid: { color: muted } } } }
+});
+
+// Engagement breakdown bar (engagement tab)
+makeChart('engBreakdownChart', {
+  type: 'bar',
+  data: {
+    labels: ['Curtidas','Compart.','Salvos','Comentários'],
+    datasets: [{ data: [444357, 48214, 17328, 7384], backgroundColor: [accent, gold, blue, green], borderRadius: 6, borderSkipped: false }]
+  },
+  options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: { x: { grid: { color: muted }, ticks: { callback: v => (v/1000).toFixed(0)+'k' } }, y: { grid: { color: muted } } } }
+});
+
+// Reach metrics
+makeChart('reachMetricsChart', {
+  type: 'bar',
+  data: {
+    labels: ['Alcance','Engajamento','Interações','Visualizações\n(/10)'],
+    datasets: [{ data: [131169, 365540, 566203, 711852], backgroundColor: [blue, accent, gold, green], borderRadius: 6 }]
+  },
+  options: { responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: { x: { grid: { color: muted } }, y: { grid: { color: muted }, ticks: { callback: v => (v/1000).toFixed(0)+'k' } } } }
+});
+
+// Stories performance
+makeChart('storiesChart', {
+  type: 'bar',
+  data: {
+    labels: ['25/02 18h','01/03 09h','01/03 18h','01/03 14h','01/03 14h','25/02 20h','28/02 10h','28/02 10h','26/02 12h','26/02 12h'],
+    datasets: [
+      { label: 'Visualizações', data: [12472,8920,8676,8652,7779,6854,6747,5830,5810,5564], backgroundColor: accent, borderRadius: 4 },
+      { label: 'Alcance', data: [8436,7865,7364,7721,7023,4694,5709,5154,4628,4993], backgroundColor: 'rgba(74,158,255,0.6)', borderRadius: 4 }
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { labels: { color: '#666', font: { size: 11 } } } },
+    scales: { x: { grid: { color: muted } }, y: { grid: { color: muted } } } }
+});
+
+// Stories by day
+makeChart('storiesByDayChart', {
+  type: 'bar',
+  data: {
+    labels: ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],
+    datasets: [
+      { label: 'Stories', data: [4,0,5,10,7,11,3], backgroundColor: 'rgba(62,207,110,0.6)', yAxisID: 'y', borderRadius: 4 },
+      { label: 'Média Views', data: [8000,0,3200,4000,4000,3600,5200], borderColor: blue, backgroundColor: 'transparent', type: 'line', yAxisID: 'y2', tension: 0.4, pointRadius: 4, pointBackgroundColor: blue }
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { labels: { color: '#666', font: { size: 11 } } } },
+    scales: {
+      x: { grid: { color: muted } },
+      y: { grid: { color: muted }, position: 'left' },
+      y2: { grid: { display: false }, position: 'right', ticks: { callback: v => (v/1000).toFixed(1)+'k' } }
+    } }
+});
+
+// Posts performance
+makeChart('postsChart', {
+  type: 'bar',
+  data: {
+    labels: ['Missão MG\n28/02','Visão Global\n25/02','Ubá Não\n26/02','Diretores\n04/03','TBT West\n26/02'],
+    datasets: [
+      { label: 'Interações', data: [3106,2653,2384,238,160], backgroundColor: accent, borderRadius: 4 },
+      { label: 'Alcance (/10)', data: [5433,3510,2984,771,718], backgroundColor: 'rgba(74,158,255,0.5)', borderRadius: 4 }
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { labels: { color: '#666', font: { size: 11 } } } },
+    scales: { x: { grid: { color: muted } }, y: { grid: { color: muted } } } }
+});
+
+// Post types pie
+makeChart('postTypeChart', {
+  type: 'doughnut',
+  data: {
+    labels: ['Curtidas','Compartilh.','Salvos','Comentários'],
+    datasets: [{ data: [83.13, 12.22, 2.53, 2.12], backgroundColor: [accent, gold, blue, green], borderWidth: 0 }]
+  },
+  options: { responsive: true, maintainAspectRatio: false, cutout: '60%',
+    plugins: { legend: { position: 'bottom', labels: { color: '#666', font: { size: 11 }, padding: 16 } } } }
+});
+
+// Gender donut
+makeChart('genderChart', {
+  type: 'doughnut',
+  data: {
+    labels: ['Homens','Mulheres','Não Informado'],
+    datasets: [{ data: [54.43, 38.84, 6.73], backgroundColor: [blue, accent, gold], borderWidth: 0, hoverOffset: 4 }]
+  },
+  options: { responsive: true, maintainAspectRatio: false, cutout: '65%',
+    plugins: { legend: { display: false } } }
+});
+
+// Age bar
+makeChart('ageChart', {
+  type: 'bar',
+  data: {
+    labels: ['13–17','18–24','25–34','35–44','45–54','55–64','65+'],
+    datasets: [{ data: [0.5,5.2,29.9,40.0,18.3,4.7,1.4], backgroundColor: [muted,muted,accent,accent,gold,muted,muted], borderRadius: 4 }]
+  },
+  options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: { x: { grid: { color: muted }, ticks: { callback: v => v+'%' } }, y: { grid: { color: muted } } } }
+});
+
+// Cities chart
+makeChart('citiesChart', {
+  type: 'bar',
+  data: {
+    labels: ['São Paulo','Belo Horizonte','Goiânia','Curitiba','Rio de Janeiro','Guatemala City','Guayaquil','Bogotá','Manaus','Lima'],
+    datasets: [{ data: [10.33,7.31,5.65,4.80,4.66,4.61,3.24,2.69,2.69,2.50], backgroundColor: green, borderRadius: 4 }]
+  },
+  options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: { x: { grid: { color: muted }, ticks: { callback: v => v+'%' } }, y: { grid: { color: muted } } } }
+});
+
+// Hours by hour
+makeChart('hoursByHourChart', {
+  type: 'bar',
+  data: {
+    labels: ['7h','8h','9h','10h','11h','12h','13h','14h','15h','16h','17h','18h','19h','20h'],
+    datasets: [
+      { label: 'Stories', data: [2,1,1,3,13,6,5,5,2,2,2,3,3,2], backgroundColor: 'rgba(62,207,110,0.6)', yAxisID: 'y', borderRadius: 4 },
+      { label: 'Média Views', data: [2800,8000,8000,4300,4500,3600,4200,7500,3000,2800,6200,5800,4200,4500], borderColor: blue, type: 'line', backgroundColor: 'transparent', yAxisID: 'y2', tension: 0.4, pointRadius: 3, pointBackgroundColor: blue }
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { labels: { color: '#666', font: { size: 11 } } } },
+    scales: {
+      x: { grid: { color: muted } },
+      y: { grid: { color: muted }, position: 'left' },
+      y2: { grid: { display: false }, position: 'right', ticks: { callback: v => (v/1000).toFixed(0)+'k' } }
+    } }
+});
+
+// Hours by week
+makeChart('hoursByWeekChart', {
+  type: 'bar',
+  data: {
+    labels: ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],
+    datasets: [
+      { label: 'Stories', data: [4,0,5,10,7,11,3], backgroundColor: 'rgba(201,168,76,0.6)', yAxisID: 'y', borderRadius: 4 },
+      { label: 'Média Views', data: [8000,0,3200,4000,4000,3600,5200], borderColor: accent, type: 'line', backgroundColor: 'transparent', yAxisID: 'y2', tension: 0.4, pointRadius: 4, pointBackgroundColor: accent }
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { labels: { color: '#666', font: { size: 11 } } } },
+    scales: {
+      x: { grid: { color: muted } },
+      y: { grid: { color: muted }, position: 'left' },
+      y2: { grid: { display: false }, position: 'right', ticks: { callback: v => (v/1000).toFixed(0)+'k' } }
+    } }
+});
+</script>
+</body>
+</html>
